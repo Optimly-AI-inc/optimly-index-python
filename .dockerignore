@@ -1,0 +1,11 @@
+.git
+.github
+*.md
+!README.md
+Makefile
+**/__pycache__
+**/*.pyc
+.pytest_cache
+*.egg-info
+build
+dist
