@@ -1,0 +1,17 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in step with PYTHON_VERSIONS in the Makefile.
+        python: ["3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg PYTHON_VERSION=${{ matrix.python }} -t optimly-index-python-dev:${{ matrix.python }} .
+      - run: docker run --rm -v "$PWD":/src -w /src optimly-index-python-dev:${{ matrix.python }} pytest -q -p no:cacheprovider
