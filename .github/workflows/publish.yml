@@ -1,0 +1,41 @@
+name: publish
+
+# Trusted Publishing: no API token. PyPI verifies the OIDC identity of this
+# workflow (owner Optimly-AI-inc, repo optimly-index-python, workflow
+# publish.yml, environment pypi) and mints a short-lived upload token.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      # Mandatory for Trusted Publishing — GitHub issues the OIDC token here.
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # The repo's convention is that every build runs in Docker. Build the
+      # sdist and wheel in the same python image the test matrix uses, so the
+      # artifact is produced by a pinned interpreter rather than the runner's.
+      - name: Build distributions
+        run: |
+          mkdir -p dist
+          docker run --rm -v "$PWD":/src -w /src python:3.15-slim sh -c '
+            pip install --no-cache-dir build &&
+            python -m build --outdir /src/dist
+          '
+
+      - name: Check the built distributions
+        run: ls -l dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        # Dist is built into ./dist by the step above; the action defaults to it.
