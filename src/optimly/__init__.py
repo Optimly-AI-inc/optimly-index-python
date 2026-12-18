@@ -146,8 +146,11 @@ def get_brandcomm_llms_txt(
 
 
 def _parse_ndjson(text: str) -> list[dict[str, Any]]:
+    # Split on the newline delimiter only. str.splitlines() also splits on
+    # U+2028, U+0085 and other Unicode line separators, which are valid inside
+    # a JSON string — a message containing one would break the thread.
     messages: list[dict[str, Any]] = []
-    for line in text.splitlines():
+    for line in text.split("\n"):
         line = line.strip()
         if not line:
             continue

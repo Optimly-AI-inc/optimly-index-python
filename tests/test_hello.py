@@ -184,3 +184,12 @@ def test_post_brandcomm_sends_token_and_message() -> None:
     assert messages == [{"id": "m2", "message": "Reply"}]
     assert seen[0].method == "POST"
     assert seen[0].content == b"token=bc_test&m=Reply&resolved=true"
+
+
+def test_parse_ndjson_splits_only_on_newline() -> None:
+    """U+2028 is valid JSON string content and must not split a record."""
+    text = json.dumps({"message": "First\u2028second"}) + "\n" + json.dumps({"id": "m2"}) + "\n"
+    messages = optimly._parse_ndjson(text)
+    assert len(messages) == 2
+    assert messages[0] == {"message": "First\u2028second"}
+    assert messages[1] == {"id": "m2"}
