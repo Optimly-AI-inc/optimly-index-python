@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optimly"
-description = "Read-only client for the public Optimly Brand Index"
+description = "Client for the public Optimly Brand Index"
 readme = "README.md"
 requires-python = ">=3.14"
 license = "Apache-2.0"
